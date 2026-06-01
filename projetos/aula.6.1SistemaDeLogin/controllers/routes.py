@@ -1,7 +1,9 @@
 #Importando o render template
 # ele serve como o motor para renderizar as paginas
 
-from flask import render_template, request, redirect, url_for
+from flask import render_template, request, redirect, url_for, flash
+#import do markupsafe
+from markupsafe import Markup
 #importandoo model game e o SQLAlchemy
 from models.database import Game,db,Console,Usuario
 
@@ -134,20 +136,39 @@ def init_app(app):
             return redirect(url_for('estoque_consoles'))
         consoles = Console.query.all()
         return render_template('/estoque-consoles.html', consoles = consoles)
+    
+    
+    
+    
+    
     @app.route('/cadastro', methods=['GET','POST'])
     def cadastro():
         #verificando o tipo da requisição
         if request.method == "POST":
             email = request.form['email']
             senha = request.form['senha']
+            #vendo se o usuario existe
+            usuario = Usuario.query.filter_by(email=email).first()
+            if usuario:
+                msg = Markup("Usuario já cadastrado. Faça o <a href='/login'>Login</a>")
+                flash(msg,'danger')
+                return redirect(url_for('cadastro'))
             #gerando o hash da senha, criptografia
             senhaCriptografada = generate_password_hash(senha,method='scrypt')
             novoUsuario = Usuario(email=email, senha=senhaCriptografada)
             db.session.add(novoUsuario)
             db.session.commit()
-            return redirect(url_for('login'))
+            #mensagem de sucesso 
+            msgCad = Markup("Usuario criado com sucesso. Faça o <a href='/login'>Login</a>")
+            flash(msgCad,'succses')
+            return redirect(url_for('cadastro'))
         return render_template('cadastro.html')
+    
+    
+    
+    
+    
     @app.route('/login',methods=['GET','POST'])
     def login():
-        return "bem bindo a pagina de login"
+        return render_template('login.html')
     
