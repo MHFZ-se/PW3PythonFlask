@@ -3,6 +3,16 @@
 
 {% block content %}
 
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+
+{% for category, message in messages%}
+    <div class="alert alert-{{category}}">
+        {{message}}
+    </div>
+{% endfor %}
+{% endwith %}
+
     <main>
     <h1>Bem vindo ao the games</h1>
     <h3>sei la cara tu é beta</h3>

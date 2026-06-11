@@ -27,6 +27,9 @@ app.config['SQLALCHEMY_DATABASE_URI']= f'mysql://root@localhost/{DB_NAME}'
 #criando uma chave secreta( flash messages e sessoes)
 app.config['SECRET_KEY'] = 'meusagrado'
 
+#definindo o tempo da sessãp
+app.config['PERMANENT_SESSION_LIFETIME'] = 11800 
+
 # Enviando a variavel app para as rotas
 routes.init_app(app)
 

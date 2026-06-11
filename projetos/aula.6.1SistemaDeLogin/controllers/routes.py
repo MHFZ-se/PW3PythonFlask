@@ -1,14 +1,14 @@
 #Importando o render template
 # ele serve como o motor para renderizar as paginas
 
-from flask import render_template, request, redirect, url_for, flash
+from flask import render_template, request, redirect, url_for, flash,session
 #import do markupsafe
 from markupsafe import Markup
 #importandoo model game e o SQLAlchemy
 from models.database import Game,db,Console,Usuario
 
 #importando berkzeug
-from werkzeug.security import generate_password_hash
+from werkzeug.security import generate_password_hash,check_password_hash
 def init_app(app):
     #simulando um banco de dados
     listaGames = [{"titulo": "CS-GO", "ano": 2012, "categoria" : "fps online"}]
@@ -170,5 +170,22 @@ def init_app(app):
     
     @app.route('/login',methods=['GET','POST'])
     def login():
+        if request.method == "POST":
+            email = request.form['email']
+            senha = request.form['senha']
+            usuario = Usuario.query.filter_by(email=email).first()
+            if usuario:
+                if check_password_hash(usuario.senha,senha):
+                    session['usuario_id'] = usuario.id
+                    session['usuario_email'] = usuario.email
+                    msgLogin = "Você foi autenticado com sucesso! Bem vindo!"
+                    flash(msgLogin,'success')
+                    return redirect(url_for('home'))
+                else:
+                    flash('Falha no login verifique os dados e tente novamente','danger')
+                    return redirect(url_for('login'))
+            else:
+                flash('O usuario informado não existe','danger')
+                return redirect(url_for('login'))
         return render_template('login.html')
     
