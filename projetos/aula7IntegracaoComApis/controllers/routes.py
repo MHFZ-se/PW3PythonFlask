@@ -7,6 +7,10 @@ from markupsafe import Markup
 #importandoo model game e o SQLAlchemy
 from models.database import Game,db,Console,Usuario
 
+import urllib.request #permite enviar requisiç~çoes para uma url
+
+import json #converte dados de dicionario para json e vice versa
+
 #importando berkzeug
 from werkzeug.security import generate_password_hash,check_password_hash
 def init_app(app):
@@ -143,24 +147,32 @@ def init_app(app):
     
     @app.route('/cadastro', methods=['GET','POST'])
     def cadastro():
+        
         #verificando o tipo da requisição
         if request.method == "POST":
             email = request.form['email']
             senha = request.form['senha']
-            #vendo se o usuario existe
+            
+            #vendo se o usuario existe    
             usuario = Usuario.query.filter_by(email=email).first()
             if usuario:
                 msg = Markup("Usuario já cadastrado. Faça o <a href='/login'>Login</a>")
                 flash(msg,'danger')
                 return redirect(url_for('cadastro'))
+            
+            
             #gerando o hash da senha, criptografia
             senhaCriptografada = generate_password_hash(senha,method='scrypt')
             novoUsuario = Usuario(email=email, senha=senhaCriptografada)
+            
             db.session.add(novoUsuario)
             db.session.commit()
+            
+            
             #mensagem de sucesso 
             msgCad = Markup("Usuario criado com sucesso. Faça o <a href='/login'>Login</a>")
             flash(msgCad,'succses')
+            
             return redirect(url_for('cadastro'))
         return render_template('cadastro.html')
     
@@ -170,22 +182,58 @@ def init_app(app):
     
     @app.route('/login',methods=['GET','POST'])
     def login():
+        
         if request.method == "POST":
+            
             email = request.form['email']
             senha = request.form['senha']
             usuario = Usuario.query.filter_by(email=email).first()
+            
             if usuario:
+                
                 if check_password_hash(usuario.senha,senha):
+                    
                     session['usuario_id'] = usuario.id
                     session['usuario_email'] = usuario.email
                     msgLogin = "Você foi autenticado com sucesso! Bem vindo!"
                     flash(msgLogin,'success')
+                    
                     return redirect(url_for('home'))
                 else:
+                    
                     flash('Falha no login verifique os dados e tente novamente','danger')
                     return redirect(url_for('login'))
             else:
+                
                 flash('O usuario informado não existe','danger')
                 return redirect(url_for('login'))
+            
         return render_template('login.html')
     
+    
+    #rota de consumo da api
+    
+    @app.route('/apigames', methods=['GET','POST'])
+    @app.route('/apigames/<int:id>', methods=['GET','POST'])
+    def apigames(id=None):
+        
+        urlAPI= 'https://www.freetogame.com/api/games'
+        
+        resposta = urllib.request.urlopen(urlAPI)
+        
+        dados = resposta.read()
+        
+        listaJogos = json.loads(dados)
+        if id:
+            jogoInfo = []
+            for jogo in listaJogos:
+                if jogo['id'] == id:
+                    jogoInfo = jogo
+                    break # interrompe o for
+            if jogoInfo:
+                return render_template('gameinfo.html', jogoInfo=jogoInfo)
+            else:
+                return f'o jogo com A ID{id} não foi encontrado'
+        else:
+        
+            return render_template('apigames.html', listaJogos = listaJogos)
