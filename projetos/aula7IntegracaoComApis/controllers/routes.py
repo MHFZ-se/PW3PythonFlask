@@ -1,7 +1,7 @@
 #Importando o render template
 # ele serve como o motor para renderizar as paginas
 
-from flask import render_template, request, redirect, url_for, flash,session
+from flask import render_template, request, redirect, url_for, flash, session
 #import do markupsafe
 from markupsafe import Markup
 #importandoo model game e o SQLAlchemy
@@ -14,6 +14,15 @@ import json #converte dados de dicionario para json e vice versa
 #importando berkzeug
 from werkzeug.security import generate_password_hash,check_password_hash
 def init_app(app):
+    
+    @app.before_request# isto é uma função middleware que é executada entre a requisição e a resposta
+    def check_auth():
+        rotasPermitidas = ['home', 'login', 'cadastro','static']
+        if request.endpoint in rotasPermitidas:
+            return
+        if 'usuario_id' not in session:
+            return redirect(url_for('login'))
+        
     #simulando um banco de dados
     listaGames = [{"titulo": "CS-GO", "ano": 2012, "categoria" : "fps online"}]
 
@@ -210,6 +219,11 @@ def init_app(app):
             
         return render_template('login.html')
     
+    @app.route('/logout', methods=['GET','POST'])
+    def logout():
+        session.clear()
+        return redirect(url_for('home'))
+    
     
     #rota de consumo da api
     
@@ -237,3 +251,6 @@ def init_app(app):
         else:
         
             return render_template('apigames.html', listaJogos = listaJogos)
+        
+            
+            

@@ -46,6 +46,21 @@
           <a class="nav-link" href="{{url_for('apigames')}}">Lista de jogos executaveis</a>
         </li>
 
+        <!-- Botão que envia para a pagina de login e botão de sair -->
+         <span style="margin-left: auto;">
+          <ul class="navbar-nav">
+            {% if 'usuario_id' not in session %}
+              <li class="nav-item">
+                <a class="nav-link" href="{{url_for('login')}}">Entrar</a>
+              </li>            
+            {% else %}
+              <li class="nav-item">
+                <a class="nav-link" href="{{url_for('logout')}}">Sair</a>
+              </li>
+            {% endif %}
+          </ul>
+         </span>
+
       </ul>
       <form class="d-flex" role="search">
         <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
