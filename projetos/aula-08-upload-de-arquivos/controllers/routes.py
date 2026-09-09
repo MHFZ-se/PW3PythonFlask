@@ -261,6 +261,6 @@ def init_app(app):
                 return redirect(request.url)
             filename = str(uuid.uuid4())
             file.save(os.path.join(app.config['UPLOAD_FOLDER'],filename))
-            flash("Imagem recebida com sucesso!",'succses') 
+            flash("Imagem recebida com sucesso!",'success') 
             return redirect(url_for('galeria'))      
         return render_template("galeria.html")
