@@ -12,6 +12,13 @@
                 </div>
             {% endfor %}
         {% endwith %}
+        <div class="row">
+                {% for imagem in imagens %}
+                    <div class="col-md-3 me-auto">
+                    <img src="static/uploads/{{ imagem.filename }}" class="img-thumbnail">
+                    </div>
+                {% endfor %}
+        </div>
 
         <div class="container col-6">
             <div class="card mt-4">
@@ -20,6 +27,8 @@
                     <label>Envie sua imagem</label>
                     <input type="file" name="file" class="form-control" required> <br>
                     <button type="submit" class="btn btn-danger btn-block">fazer upload</button>
+
+                    
                     </form>
                 </div>
             </div>

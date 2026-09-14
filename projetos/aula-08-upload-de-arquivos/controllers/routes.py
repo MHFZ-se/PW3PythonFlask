@@ -3,7 +3,7 @@ from flask import render_template, request, redirect, url_for, flash, session
 # Importando o MARKUPSAFE (permite incluir link nas flash messages)
 from markupsafe import Markup
 # Importando o Model de Games
-from models.database import Game, db, Usuario
+from models.database import Game, db, Usuario,Imagem
 # Importando WERKZEUG
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -247,6 +247,7 @@ def init_app(app):
 
     @app.route('/galeria', methods=['GET','POST'])#rota de upload e exibiçaõ
     def galeria():
+        imagens = Imagem.query.all()
         #estenções permitidas
         FILE_TYPES = set(['png','jpg','jpeg','gif','webp','svg'])
         #verifica se o tipo de arquivo corresponde ao tipo certo
@@ -260,7 +261,13 @@ def init_app(app):
                 flash("Arquivo não permitido! Envie somente arquivos de imagem","danger")
                 return redirect(request.url)
             filename = str(uuid.uuid4())
+            #grava o nome do arquivo na tabela de imagens
+            imagem = Imagem(filename)
+            
+            db.session.add(imagem)
+            db.session.commit()#salva a alteração no banco
+            
             file.save(os.path.join(app.config['UPLOAD_FOLDER'],filename))
             flash("Imagem recebida com sucesso!",'success') 
             return redirect(url_for('galeria'))      
-        return render_template("galeria.html")
+        return render_template("galeria.html", imagens = imagens)
